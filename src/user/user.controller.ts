@@ -1,7 +1,18 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Get,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create.user.dto';
 import { ChargeRequestDto } from './dto/charge.request.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
+import type { Request } from 'express';
 
 @Controller('users')
 export class UserController {
@@ -19,16 +30,18 @@ export class UserController {
 
   @Get(':id') // 회원 상세조회
   findOne(@Param('id') id: string) {
-    return this.userService.findOne(+id);
+    return this.userService.findUser(+id);
   }
 
-  @Delete(':id') // 회원 탈퇴
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
+  @Delete() // 회원 탈퇴
+  @UseGuards(AuthGuard)
+  remove(@Req() req: Request) {
+    return this.userService.remove(req.user);
   }
 
   @Post('charge') // 계좌 충전
-  charge(@Body() dto: ChargeRequestDto) {
-    return this.userService.charge(dto);
+  @UseGuards(AuthGuard)
+  charge(@Body() dto: ChargeRequestDto, @Req() req: Request) {
+    return this.userService.charge(dto, req.user);
   }
 }

@@ -20,8 +20,6 @@ export class UserService {
     private jwtService: JwtService,
   ) {}
 
-  // src/user/user.service.ts
-
   async create(
     createUserDto: CreateUserDto,
   ): Promise<{ user: User; accessToken: string }> {
@@ -32,10 +30,8 @@ export class UserService {
       throw new BadRequestException('Username already exists.');
     }
 
-    // 비밀번호 해시 처리
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10); // newUser 객체 생성 시 해시된 비밀번호 할당
 
-    // newUser 객체 생성 시 해시된 비밀번호 할당
     const newUser = this.usersRepository.create({
       ...createUserDto,
       password_hash: hashedPassword,
@@ -61,31 +57,43 @@ export class UserService {
     return user;
   }
 
+  async findUser(id: number): Promise<Partial<User>> {
+    const user = await this.usersRepository.findOne({
+      where: { id },
+      select: ['id', 'username', 'type'],
+    });
+    if (!user) {
+      throw new NotFoundException(`User with ID "${id}" not found.`);
+    }
+    return user;
+  }
+
   async findByUsername(username: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { username } });
   }
 
-  async remove(id: number): Promise<void> {
-    const result = await this.usersRepository.delete(id);
+  async remove(user: any): Promise<void> {
+    const result = await this.usersRepository.delete(user.id);
     if (result.affected === 0) {
-      throw new NotFoundException(`User with ID "${id}" not found.`);
+      throw new NotFoundException(`User with ID "${user.id}" not found.`);
     }
   }
 
-  async charge(dto: ChargeRequestDto): Promise<User> {
-    const { username, password, amount } = dto;
-
-    const user = await this.usersRepository.findOne({ where: { username } });
-    if (!user || user.password_hash !== password) {
-      throw new BadRequestException('Authentication failed.'); //인증 실패
+  async charge(dto: ChargeRequestDto, user: any): Promise<User> {
+    const { amount } = dto;
+    const authenticatedUser = await this.usersRepository.findOne({
+      where: { id: user.id },
+    });
+    if (!authenticatedUser) {
+      throw new BadRequestException('Authentication failed.');
     }
 
     if (amount <= 0) {
       throw new BadRequestException('Charge amount must be a positive number.');
     }
 
-    user.bankbook += amount;
-    return this.usersRepository.save(user);
+    authenticatedUser.bankbook += amount;
+    return this.usersRepository.save(authenticatedUser);
   }
 
   async findByFields(options: FindOneOptions<User>): Promise<User | null> {

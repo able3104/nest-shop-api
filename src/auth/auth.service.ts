@@ -18,15 +18,15 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async registerUser(newUser: UserDTO) {
-    let userFind = await this.userService.findByFields({
-      where: { username: newUser.username },
-    });
-    if (userFind) {
-      throw new HttpException('Username aleady used!', HttpStatus.BAD_REQUEST);
-    }
-    return await this.userService.save(newUser);
-  }
+  // async registerUser(newUser: UserDTO) {
+  //   let userFind = await this.userService.findByFields({
+  //     where: { username: newUser.username },
+  //   });
+  //   if (userFind) {
+  //     throw new HttpException('Username aleady used!', HttpStatus.BAD_REQUEST);
+  //   }
+  //   return await this.userService.save(newUser);
+  // }
 
   async validateUser(
     userDTO: UserDTO,

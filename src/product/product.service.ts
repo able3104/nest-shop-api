@@ -22,16 +22,14 @@ export class ProductService {
     private usersRepository: Repository<User>,
   ) {}
 
-  async create(dto: CreateRequestDto): Promise<Product> {
-    const { username, password, ...productData } = dto;
-    const seller = await this.AuthenticationUser(username, password);
-
+  async create(dto: CreateRequestDto, user: any): Promise<Product> {
+    const seller = await this.userService.findOne(user.id);
     if (seller.type !== UserType.SELLER) {
       throw new BadRequestException('Only sellers can register products.');
     }
 
     const newProduct = this.productsRepository.create({
-      ...productData,
+      ...dto,
       seller,
     });
     return this.productsRepository.save(newProduct);
@@ -52,10 +50,7 @@ export class ProductService {
     return product;
   }
 
-  async remove(id: number, dto: DeleteRequestDto): Promise<void> {
-    const { username, password } = dto;
-    const user = await this.AuthenticationUser(username, password);
-
+  async remove(id: number, user: any): Promise<void> {
     const product = await this.productsRepository.findOne({
       where: { id },
       relations: ['seller'],
@@ -72,21 +67,15 @@ export class ProductService {
     await this.productsRepository.delete(id);
   }
 
-  async purchase(dto: PurchaseRequestDto): Promise<Product> {
-    const { productId, username, password, quantity } = dto;
-    const buyer = await this.AuthenticationUser(username, password);
-    if (!buyer) {
-      throw new NotFoundException('Buyer not found.');
-    }
-
+  async purchase(dto: PurchaseRequestDto, user: any): Promise<Product> {
+    const { productId, quantity } = dto; // AuthGuard를 통해 이미 인증된 사용자 정보를 사용합니다.
+    const buyer = await this.userService.findOne(user.id);
     if (buyer.type !== UserType.BUYER) {
       throw new BadRequestException('Only buyers can purchase products.');
     }
 
     const product = await this.findOne(productId);
-    if (!product) {
-      throw new NotFoundException(`Product with ID "${productId}" not found.`);
-    }
+
     if (quantity <= 0) {
       throw new BadRequestException(
         'Purchase quantity must be a positive number.',
@@ -108,9 +97,8 @@ export class ProductService {
     await this.usersRepository.save(buyer);
     await this.usersRepository.save(product.seller);
     return this.productsRepository.save(product);
-  }
+  } // 이 함수는 이제 purchase 메서드에서는 사용되지 않습니다.
 
-  // 사용자 인증
   private async AuthenticationUser(username: string, password: string) {
     const user = await this.userService.findByUsername(username);
     if (!user || user.password_hash !== password) {

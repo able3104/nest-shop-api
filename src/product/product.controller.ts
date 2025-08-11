@@ -8,19 +8,23 @@ import {
   Patch,
   BadRequestException,
   UseGuards,
+  Req,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateRequestDto } from './dto/create.request.dto';
 import { DeleteRequestDto } from './dto/delete.request.dto';
 import { PurchaseRequestDto } from './dto/purchase.request.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
+import type { Request } from 'express';
 
 @Controller('products')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post() // 상품 등록
-  create(@Body() dto: CreateRequestDto) {
-    return this.productService.create(dto);
+  @UseGuards(AuthGuard)
+  create(@Body() dto: CreateRequestDto, @Req() req: Request) {
+    return this.productService.create(dto, req.user);
   }
 
   @Get() // 상품 조회
@@ -34,12 +38,14 @@ export class ProductController {
   }
 
   @Delete(':id') // 상품 삭제
-  remove(@Param('id') id: string, @Body() dto: DeleteRequestDto) {
-    return this.productService.remove(+id, dto);
+  @UseGuards(AuthGuard)
+  remove(@Param('id') id: string, @Req() req: Request) {
+    return this.productService.remove(+id, req.user);
   }
 
   @Patch('purchase') // 구매하기
-  purchase(@Body() dto: PurchaseRequestDto) {
-    return this.productService.purchase(dto);
+  @UseGuards(AuthGuard)
+  purchase(@Body() dto: PurchaseRequestDto, @Req() req: Request) {
+    return this.productService.purchase(dto, req.user);
   }
 }
