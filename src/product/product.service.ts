@@ -97,7 +97,7 @@ export class ProductService {
     await this.usersRepository.save(buyer);
     await this.usersRepository.save(product.seller);
     return this.productsRepository.save(product);
-  } // 이 함수는 이제 purchase 메서드에서는 사용되지 않습니다.
+  }
 
   private async AuthenticationUser(username: string, password: string) {
     const user = await this.userService.findByUsername(username);

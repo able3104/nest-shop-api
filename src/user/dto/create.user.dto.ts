@@ -8,7 +8,7 @@ export class CreateUserDto {
 
   @IsString()
   @MinLength(6)
-  readonly password: string; // password_hash → password로 변경
+  readonly password: string;
 
   @IsEnum(UserType)
   readonly type: UserType;

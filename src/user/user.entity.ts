@@ -24,7 +24,7 @@ export class User {
   })
   type: UserType;
 
-  @Column({ default: 0 }) // 통장(bankbook) 컬럼 추가
+  @Column({ default: 0 })
   bankbook: number;
 
   @OneToMany(() => Product, (product) => product.seller, {

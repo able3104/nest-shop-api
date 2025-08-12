@@ -31,7 +31,9 @@ export class AuthController {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
     res.setHeader('Authorization', 'Bearer ' + jwt.accessToken);
-    return res.json(jwt);
+
+    // return res.json(jwt);
+    return res.status(200).json({});
   }
 
   @Get('authenticate')

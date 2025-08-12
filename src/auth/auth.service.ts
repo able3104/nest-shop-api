@@ -10,6 +10,7 @@ import { UserService } from 'src/user/user.service';
 import { User } from 'src/user/user.entity';
 import { UserDTO } from './user.dto';
 import { Payload } from './payload.interface';
+import { TokenResponseDto } from './dto/token.res.dto';
 
 @Injectable()
 export class AuthService {
@@ -28,9 +29,7 @@ export class AuthService {
   //   return await this.userService.save(newUser);
   // }
 
-  async validateUser(
-    userDTO: UserDTO,
-  ): Promise<{ accessToken: string } | undefined> {
+  async validateUser(userDTO: UserDTO): Promise<TokenResponseDto | undefined> {
     let userFind: User | null = await this.userService.findByFields({
       where: { username: userDTO.username },
     });
@@ -45,9 +44,13 @@ export class AuthService {
       throw new UnauthorizedException();
     }
     const payload: Payload = { id: userFind.id, username: userFind.username };
-    return {
-      accessToken: this.jwtService.sign(payload),
+
+    const accessToken = this.jwtService.sign(payload);
+    const tokenResponse: TokenResponseDto = {
+      accessToken,
     };
+
+    return tokenResponse;
   }
 
   async tokenValidateUser(payload: Payload): Promise<User | null> {
